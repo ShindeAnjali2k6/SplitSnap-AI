@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplitSnap AI — share the good times, split the bill</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><span class="logo">S<span>✳</span></span><span>SplitSnap<span class="ai">AI</span></span></a>
+  <div class="top-actions"><span id="health" class="health"><i></i> Connecting</span><a href="https://github.com/ShindeAnjali2k6/SplitSnap-AI" target="_blank" rel="noopener">Source code ↗</a><button class="button ghost" id="new-group">＋ New group</button></div>
+</header>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-head"><h2>Your groups</h2><button id="side-new" class="icon-button" title="Create group" aria-label="Create group">＋</button></div>
+    <div id="group-list" class="group-list"></div>
+    <button id="demo-button" class="demo-button"><span class="demo-icon">✳</span><span><strong>Try a demo trip</strong><small>Explore uneven payments</small></span><span>↗</span></button>
+    <div class="sidebar-foot"><strong>Browser-local ledger</strong><p>Portfolio demo: data stays in this browser. Use fictional information only.</p></div>
+  </aside>
+  <main class="main">
+    <div id="loading" class="loading">Opening your workspace…</div>
+    <section id="dashboard" hidden>
+      <div class="page-head"><div><div class="breadcrumb">Groups <span>›</span> <span id="breadcrumb-name"></span></div><div class="title-line"><h1 id="group-title"></h1><span id="demo-label" class="demo-label" hidden>Demo</span></div><p id="group-subtitle"></p></div><button id="add-expense" class="button primary">＋ Add expense</button></div>
+      <section class="hero">
+        <div class="hero-main"><div class="hero-label">TOTAL GROUP SPEND</div><div id="group-total" class="hero-value">₹0</div><div class="hero-caption" id="expense-count"></div></div>
+        <div class="hero-side"><div><span>Yet to settle</span><strong id="outstanding">₹0</strong></div><div class="hero-divider"></div><div><span>Group members</span><div id="hero-avatars" class="avatars"></div></div></div>
+      </section>
+      <div class="lab-strip"><div class="lab-copy"><span class="spark">✳</span><div><strong>Try the receipt assistant</strong><p>Start with a sample bill, assign dishes, then compare exact shares.</p></div></div><button id="receipt-demo" class="button light">Load sample receipt ↗</button></div>
+      <div class="dashboard-grid">
+        <div class="column">
+          <section class="panel"><div class="panel-head"><div><h2>Balance overview</h2><p>What everyone paid, owes, and should receive.</p></div><button id="add-member" class="button small">＋ Member</button></div><div id="balance-list" class="balance-list"></div></section>
+          <section class="panel"><div class="panel-head"><div><h2>Expenses</h2><p>All recorded purchases in this group.</p></div><button id="export-report" class="button small">Export</button></div><div id="expense-list" class="expense-list"></div></section>
+        </div>
+        <div class="column">
+          <section class="panel settlement-panel"><div class="panel-head"><div><h2>Settle up</h2><p>Simplified transfers based on the ledger.</p></div><span class="settle-count" id="transfer-count"></span></div><div id="settle-list"></div><button id="copy-plan" class="button full">Copy settlement summary</button><div class="micro-note">Only record a payment after it happens outside SplitSnap.</div></section>
+          <section class="panel"><div class="panel-head"><div><h2>Recorded settlements</h2><p>Your record of external payments.</p></div></div><div id="payment-list"></div></section>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<footer><span>SplitSnap AI</span> · Interactive browser demo · Gemini and server disabled · INR</footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="group-dialog" class="modal compact">
+  <form id="group-form"><div class="modal-head"><div><h2>Create a group</h2><p>Trip, dinner, roomies — pick a name and add friends.</p></div><button type="button" class="close" data-close="group-dialog" aria-label="Close">×</button></div>
+  <label>Group name<input id="group-name" required maxlength="80" placeholder="e.g. Goa getaway"></label><label>Members (comma separated)<input id="group-members" required placeholder="Anjali, Priya, Sneha"></label>
+  <div class="dialog-error" id="group-error" hidden></div><button type="submit" class="button primary full">Create group</button></form>
+</dialog>
+<dialog id="member-dialog" class="modal compact">
+  <form id="member-form"><div class="modal-head"><div><h2>Add a friend</h2><p>Existing expenses won't change.</p></div><button type="button" class="close" data-close="member-dialog" aria-label="Close">×</button></div><label>Name<input id="member-name" required maxlength="40"></label><div class="dialog-error" id="member-error" hidden></div><button class="button primary full" type="submit">Add member</button></form>
+</dialog>
+<dialog id="expense-dialog" class="modal expense-modal">
+  <form id="expense-form">
+    <div class="modal-head"><div><h2>Add an expense</h2><p>Build the split, verify the math, and save it to the group.</p></div><button type="button" class="close" data-close="expense-dialog" aria-label="Close">×</button></div>
+    <div class="expense-editor">
+      <section class="editor-main">
+        <div class="field-grid"><label>Expense name<input id="expense-title" maxlength="80" placeholder="Dinner, taxi, rent…" required></label><label>Confirmed total (₹)<input id="expense-total" inputmode="decimal" placeholder="0.00" required></label></div>
+        <div class="editor-section"><div class="section-title"><h3>How to split?</h3><span>All amounts in INR</span></div>
+          <div class="segments" id="method-tabs"><button type="button" data-method="equal">Equal</button><button type="button" data-method="custom">Custom ₹</button><button type="button" data-method="percentage">Percent %</button><button type="button" data-method="itemized">By item ✳</button></div>
+          <div id="split-editor"></div>
+          <div id="item-section" hidden>
+            <div class="receipt-tools">
+              <div class="receipt-head"><div><strong>Receipt intelligence</strong><small>Experiment with our fictional sample. Live AI scanning is available in the local full-stack version.</small></div><button type="button" id="sample-receipt" class="button small">Sample bill</button></div>
+              <div class="scan-grid"><input type="file" accept="image/png,image/jpeg,image/webp" id="receipt-file" disabled aria-label="Upload receipt image"><button type="button" class="button primary small" id="scan-button">Scan with AI</button></div>
+              <label class="checkline"><input type="checkbox" id="receipt-consent" disabled> AI provider consent (disabled in browser demo).</label><p id="receipt-notice" class="helper">Browser demo: receipt scanning is disabled; no image is uploaded.</p>
+              <div id="receipt-preview" hidden><img id="receipt-image" src="./assets/receipt-demo.png" alt="Synthetic receipt or uploaded receipt preview"><div><strong id="receipt-preview-title">Sample receipt</strong><p id="receipt-preview-detail"></p></div></div>
+            </div>
+            <div id="items"></div><button type="button" id="add-item" class="button dashed full">＋ Add receipt item</button>
+            <div class="field-grid adj"><label>Tax / fees (₹)<input id="tax" inputmode="decimal" value="0.00"></label><label>Discount (₹)<input id="discount" inputmode="decimal" value="0.00"></label></div>
+            <div class="assistant">
+              <div class="section-title"><h3>✳ Assignment assistant</h3><span id="assistant-mode">Offline syntax</span></div>
+              <textarea id="instruction" rows="2" placeholder="Anjali: Biryani; Priya: Noodles; Everyone: Paneer"></textarea>
+              <label class="checkline"><input type="checkbox" id="use-ai"> Live Gemini suggestions are disabled in the browser demo.</label>
+              <button class="button small" type="button" id="suggest">Suggest assignments</button>
+              <div id="suggestion" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="editor-section"><div class="section-title"><h3>Who paid?</h3><span>Multiple contributors supported</span></div><div id="payer-editor"></div></div>
+      </section>
+      <aside class="editor-side">
+        <div class="preview-card"><div class="section-title"><h3>Split preview</h3><span id="preview-status" class="status neutral">Not verified</span></div><div id="preview-result"><p class="helper">Preview your draft to calculate exact shares and check the bill reconciles.</p></div></div>
+        <p id="expense-error" class="dialog-error" hidden></p>
+        <button class="button full" id="preview-button" type="submit">Calculate & verify</button>
+        <button class="button primary full" id="save-expense" type="button" disabled>Save expense</button>
+        <p class="helper">Saving only records an expense. The application never initiates money transfers.</p>
+      </aside>
+    </div>
+  </form>
+</dialog>
+<dialog id="payment-dialog" class="modal compact">
+  <form id="payment-form"><div class="modal-head"><div><h2>Record a payment</h2><p id="payment-description"></p></div><button type="button" class="close" data-close="payment-dialog" aria-label="Close">×</button></div>
+  <label>Already paid amount (₹)<input id="payment-amount" inputmode="decimal" required></label><label class="checkline"><input type="checkbox" id="payment-confirm" required>I confirm this payment already happened outside SplitSnap.</label><div class="dialog-error" id="payment-error" hidden></div><button class="button primary full" type="submit">Record payment</button></form>
+</dialog>
+<script src="./demo-api.js" defer></script>
+<script src="./script.js" defer></script>
+</body></html>
